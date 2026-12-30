@@ -1,0 +1,216 @@
+:host {
+  display: block;
+}
+
+.skills-marquee {
+  --marquee-gap: 1.25rem;
+  --marquee-duration: 48s;
+}
+
+@media (min-width: 640px) {
+  .skills-marquee {
+    --marquee-gap: 1.5rem;
+  }
+}
+
+.skills-marquee-viewport {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.skills-marquee-group {
+  gap: var(--marquee-gap);
+  padding-inline-end: var(--marquee-gap);
+}
+
+.skills-marquee-track {
+  will-change: transform;
+}
+
+/* Opt in to infinite scrolling only when the user has no reduced-motion preference */
+@media (prefers-reduced-motion: no-preference) {
+  .skills-marquee-track {
+    animation: skills-marquee var(--marquee-duration) linear infinite;
+  }
+}
+
+/* Pause scrolling only when hovering directly over the scrolling skill row, focusing an item, or tapping a tile */
+@media (hover: hover) {
+  .skills-marquee-track:hover {
+    animation-play-state: paused;
+  }
+}
+
+.skills-marquee-track:focus-within,
+.skills-marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+@keyframes skills-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Skill card hover, focus, and touch-active states (no layout shift) */
+.skill-item {
+  z-index: 1;
+}
+
+.skill-item.is-active,
+.skill-item:focus-within {
+  z-index: 30;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skill-item:hover {
+    z-index: 30;
+  }
+
+  .skill-item:hover .skill-card {
+    border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+    background-color: color-mix(in oklab, var(--elevated) 85%, transparent);
+    box-shadow:
+      0 0 28px -6px color-mix(in oklab, var(--primary) 42%, transparent),
+      0 0 18px -8px color-mix(in oklab, var(--accent) 32%, transparent),
+      var(--shadow-card);
+  }
+
+  .skill-item:hover .skill-icon {
+    transform: scale(1.08);
+  }
+
+  .skill-item:hover i.skill-icon {
+    color: var(--accent);
+  }
+}
+
+.skill-item.is-active .skill-card,
+.skill-item:focus-within .skill-card {
+  border-color: color-mix(in oklab, var(--primary) 55%, transparent);
+  background-color: color-mix(in oklab, var(--elevated) 85%, transparent);
+  box-shadow:
+    0 0 28px -6px color-mix(in oklab, var(--primary) 42%, transparent),
+    0 0 18px -8px color-mix(in oklab, var(--accent) 32%, transparent),
+    var(--shadow-card);
+}
+
+.skill-item.is-active .skill-icon,
+.skill-item:focus-within .skill-icon {
+  transform: scale(1.08);
+}
+
+.skill-item.is-active i.skill-icon,
+.skill-item:focus-within i.skill-icon {
+  color: var(--accent);
+}
+
+/* Subtle overlay tooltip anchored above each icon without affecting carousel layout */
+.skill-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  padding-bottom: 0.75rem;
+  min-width: 8.75rem;
+  transform: translate3d(-50%, 6px, 0);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease,
+    visibility 200ms ease;
+}
+
+.skill-tooltip-panel {
+  position: relative;
+  box-shadow:
+    0 10px 26px -10px rgb(0 0 0 / 0.45),
+    0 0 22px -8px color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+.skill-tooltip-panel::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background-color: color-mix(in oklab, var(--surface) 95%, transparent);
+  border-right: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .skills-marquee:not(.is-dismissed) .skill-item:hover .skill-tooltip {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.skills-marquee:not(.is-dismissed) .skill-item:focus-within .skill-tooltip,
+.skill-item.is-active .skill-tooltip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0);
+}
+
+/* Reduced motion: disable auto-scrolling, hide duplicate sequence, allow clean horizontal scroll */
+@media (prefers-reduced-motion: reduce) {
+  .skills-marquee-track {
+    animation: none !important;
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .skills-marquee-duplicate {
+    display: none;
+  }
+
+  .skills-marquee-viewport {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .skills-marquee-viewport {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 7%,
+    #000 93%,
+    transparent 100%
+  );
+}
+
+.skills-marquee-group {
+    padding-inline: 0.5rem;
+  }
+}

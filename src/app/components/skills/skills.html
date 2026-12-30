@@ -1,47 +1,122 @@
-<section id="skills" class="relative px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-  <app-section-header eyebrow="Skills" title="Technical Skills"
+<section id="skills" class="skills-section relative px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+  <app-section-header
+    eyebrow="Skills"
+    title="Technical Skills"
     subtitle="Technologies, frameworks, databases, and tools from my coursework and practical development." />
 
-  <div class="mx-auto max-w-6xl">
-    @for (cat of categories; track cat; let i = $index) {
-    <div appReveal="up" class="mt-14 flex items-center gap-3 first:mt-0">
-      <span
-        class="flex size-9 items-center justify-center rounded-lg bg-gradient-to-br from-primary/20 to-accent/20 text-lg text-primary">
-        <i class="bi {{ categoryIcons[cat] }}" aria-hidden="true"></i>
-      </span>
-      <h3 class="font-display text-lg font-bold tracking-tight text-text sm:text-xl">{{ cat }}</h3>
-      <span class="h-px flex-1 bg-gradient-to-r from-border to-transparent" aria-hidden="true"></span>
-    </div>
+  <div class="mx-auto max-w-6xl" appReveal="up">
+    <div
+      class="skills-marquee relative"
+      [class.is-dismissed]="dismissedByEscape()">
+      <div class="skills-marquee-viewport overflow-x-clip pb-6 pt-24">
+        <div
+          class="skills-marquee-track flex w-max items-center"
+          [class.is-paused]="activeSkillKey() !== null"
+          (mouseleave)="clearEscapeDismiss()">
+          <!-- Primary accessible skill sequence -->
+          <ul class="skills-marquee-group flex items-center" role="list" aria-label="Technical skills">
+            @for (skill of skills; track skill.title; let i = $index) {
+            <li class="skills-marquee-item shrink-0" data-skill-item>
+              <div
+                class="skill-item relative"
+                [class.is-active]="activeSkillKey() === 'orig-' + i"
+                (mouseenter)="clearEscapeDismiss()"
+                (focusin)="clearEscapeDismiss()">
+                <button
+                  type="button"
+                  (click)="toggleSkill('orig-' + i, $event)"
+                  [attr.aria-label]="skill.title"
+                  [attr.aria-expanded]="activeSkillKey() === 'orig-' + i"
+                  [attr.aria-describedby]="'skill-level-' + i"
+                  class="skill-card flex size-20 items-center justify-center rounded-2xl border border-border bg-surface/65 backdrop-blur transition-all duration-300 sm:size-24">
+                  @if (skill.pic) {
+                  <img
+                    [src]="skill.pic"
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    width="44"
+                    height="44"
+                    class="skill-icon size-10 object-contain transition-transform duration-300 sm:size-11" />
+                  } @else {
+                  <i
+                    class="bi {{ skill.icon }} skill-icon text-3xl text-primary transition-all duration-300 sm:text-4xl"
+                    aria-hidden="true"></i>
+                  }
+                </button>
 
-    <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (s of skillsFor(cat); track s.title; let j = $index) {
-      <div appReveal="up" [revealDelay]="(i * 4 + j) * 60"
-        class="group rounded-2xl border border-border bg-surface/60 p-5 backdrop-blur transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-card">
-        <div class="flex items-center gap-3">
-          <div
-            class="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-elevated transition-colors duration-300 group-hover:border-primary/40">
-            @if (s.pic) {
-            <img [src]="s.pic" [alt]="s.title" loading="lazy" width="64" height="64"
-              class="size-7 object-contain" />
-            } @else {
-            <i class="bi {{ s.icon }} text-xl text-primary" aria-hidden="true"></i>
+                <div role="tooltip" class="skill-tooltip">
+                  <div
+                    class="skill-tooltip-panel rounded-xl border border-primary/35 bg-surface/95 px-3.5 py-2 shadow-card backdrop-blur-md">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="whitespace-nowrap font-display text-xs font-semibold text-text sm:text-sm">
+                        {{ skill.title }}
+                      </span>
+                      <span [id]="'skill-level-' + i" class="whitespace-nowrap text-xs font-bold text-primary">
+                        {{ skill.level }}%
+                      </span>
+                    </div>
+                    <div class="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-elevated" aria-hidden="true">
+                      <div
+                        class="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-accent"
+                        [style.width.%]="skill.level"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
             }
-          </div>
+          </ul>
 
-          <div class="flex min-w-0 flex-1 items-center justify-between gap-2">
-            <h4 class="truncate font-semibold text-text">{{ s.title }}</h4>
-            <span class="text-xs font-bold text-primary">{{ s.level }}%</span>
-          </div>
-        </div>
+          <!-- Visual duplicate for seamless loop, hidden from assistive technology and keyboard navigation -->
+          <ul class="skills-marquee-group skills-marquee-duplicate flex items-center" aria-hidden="true">
+            @for (skill of skills; track skill.title; let i = $index) {
+            <li class="skills-marquee-item shrink-0" data-skill-item>
+              <div
+                class="skill-item relative"
+                [class.is-active]="activeSkillKey() === 'dup-' + i"
+                (mouseenter)="clearEscapeDismiss()"
+                (click)="toggleSkill('dup-' + i, $event)">
+                <div
+                  class="skill-card flex size-20 cursor-pointer items-center justify-center rounded-2xl border border-border bg-surface/65 backdrop-blur transition-all duration-300 sm:size-24">
+                  @if (skill.pic) {
+                  <img
+                    [src]="skill.pic"
+                    alt=""
+                    loading="lazy"
+                    width="44"
+                    height="44"
+                    class="skill-icon size-10 object-contain transition-transform duration-300 sm:size-11" />
+                  } @else {
+                  <i
+                    class="bi {{ skill.icon }} skill-icon text-3xl text-primary transition-all duration-300 sm:text-4xl"></i>
+                  }
+                </div>
 
-        <div class="mt-4 h-1.5 overflow-hidden rounded-full bg-elevated" role="progressbar"
-          [attr.aria-valuenow]="s.level" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="s.title + ' proficiency'">
-          <div appSkillBar [skillBar]="s.level" [skillDelay]="i * 150 + j * 80"
-            class="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-accent"></div>
+                <div class="skill-tooltip">
+                  <div
+                    class="skill-tooltip-panel rounded-xl border border-primary/35 bg-surface/95 px-3.5 py-2 shadow-card backdrop-blur-md">
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="whitespace-nowrap font-display text-xs font-semibold text-text sm:text-sm">
+                        {{ skill.title }}
+                      </span>
+                      <span class="whitespace-nowrap text-xs font-bold text-primary">
+                        {{ skill.level }}%
+                      </span>
+                    </div>
+                    <div class="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-elevated">
+                      <div
+                        class="h-full rounded-full bg-gradient-to-r from-primary via-secondary to-accent"
+                        [style.width.%]="skill.level"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+            }
+          </ul>
         </div>
       </div>
-      }
     </div>
-    }
   </div>
 </section>

@@ -66,12 +66,25 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 6rem;
+    overflow-x: clip;
   }
 
   body {
     @apply bg-bg font-sans text-text antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
   }
 
   ::selection {

@@ -1,30 +1,43 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, signal } from '@angular/core';
 import { Reveal } from '../../directives/reveal';
-import { SkillBar } from '../../directives/skill-bar';
 import { SectionHeader } from '../section-header/section-header';
-import { SKILL_CATEGORIES, SKILLS } from '../../data';
+import { SKILLS } from '../../data';
 
 @Component({
   selector: 'app-skills',
-  imports: [Reveal, SkillBar, SectionHeader],
+  imports: [Reveal, SectionHeader],
   templateUrl: './skills.html',
   styleUrl: './skills.css',
 })
 export class Skills {
-  protected readonly categories = SKILL_CATEGORIES;
   protected readonly skills = SKILLS;
+  protected readonly activeSkillKey = signal<string | null>(null);
+  protected readonly dismissedByEscape = signal(false);
 
-  protected readonly categoryIcons: Record<string, string> = {
-    Frontend: 'bi-code-square',
-    Backend: 'bi-server',
-    Database: 'bi-database',
-    API: 'bi-link-45deg',
-    Design: 'bi-palette',
-    Tools: 'bi-tools',
-    AI: 'bi-robot',
-  };
+  protected toggleSkill(key: string, event: Event): void {
+    event.stopPropagation();
+    this.dismissedByEscape.set(false);
+    this.activeSkillKey.update((current) => (current === key ? null : key));
+  }
 
-  protected skillsFor(category: string) {
-    return this.skills.filter((s) => s.category === category);
+  protected clearEscapeDismiss(): void {
+    if (this.dismissedByEscape()) {
+      this.dismissedByEscape.set(false);
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  protected onDocumentClick(event: MouseEvent): void {
+    if (this.activeSkillKey() === null) return;
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('[data-skill-item]')) {
+      this.activeSkillKey.set(null);
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  protected onEscape(): void {
+    this.activeSkillKey.set(null);
+    this.dismissedByEscape.set(true);
   }
 }

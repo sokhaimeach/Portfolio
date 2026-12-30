@@ -8,13 +8,13 @@
 <app-navbar [active]="active()" [theme]="theme()" (navigate)="setActive($event)" (toggleTheme)="toggleTheme()" />
 
 <!-- mouse-movement pattern grid -->
-<div class="pointer-events-none fixed inset-0 z-10" #pattern></div>
+<div class="pointer-events-none fixed inset-0 z-10 overflow-hidden" #pattern></div>
 
 <!-- signature pixel heart -->
 <div class="pointer-events-none fixed bottom-6 right-6 z-10 opacity-30 max-sm:hidden" #heart></div>
 
 <!-- PAGE -->
-<main class="relative z-20" (mousemove)="trackingMousePosition($event)">
+<main class="relative z-20 overflow-x-clip" (mousemove)="trackingMousePosition($event)">
   <app-hero />
   <app-about />
   <app-skills />
